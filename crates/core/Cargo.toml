@@ -2,6 +2,7 @@
 name = "fyber-core"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 zeroize.workspace = true

@@ -4,6 +4,10 @@ Trình quản lý mật khẩu chạy hoàn toàn trên máy, cách ly két kh�
 
 ## Cài đặt
 
+**Bản dựng sẵn:** tải file zip ở [Releases](https://github.com/Hadeverl4/FyberPass/releases), giải nén, rồi chạy `scripts\install.ps1` như bên dưới (bỏ qua bước build).
+
+**Tự build** (cần Rust và Visual Studio Build Tools):
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
@@ -108,3 +112,7 @@ cargo run -p fyber-ui --features dev
 ```
 
 Lệnh thứ hai mở giao diện với két thử trong thư mục Temp, không cần dịch vụ. Bản này không có lớp cách ly, đừng lưu mật khẩu thật vào đó.
+
+## Giấy phép
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
 name = "fyber-probe"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "fyberpass-probe"
