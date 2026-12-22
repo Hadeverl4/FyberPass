@@ -1,0 +1,9 @@
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+    # No dependency on a separately installed C runtime.
+    "-C", "target-feature=+crt-static",
+    "-C", "control-flow-guard=yes",
+    # Imported DLLs are loaded from System32 only, never from the exe's folder.
+    "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
+    "-C", "link-arg=/CETCOMPAT",
+]

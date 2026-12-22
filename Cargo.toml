@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/win",
+    "crates/service",
+    "crates/ui",
+    "crates/stub",
+    "crates/bridge",
+    "crates/probe",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+fyber-core = { path = "crates/core" }
+fyber-win = { path = "crates/win" }
+zeroize = { version = "1.8", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+windows-sys = "0.59"
+
+# Argon2 is unusably slow without optimisation, even in tests.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+overflow-checks = true

@@ -1,0 +1,5 @@
+* text=auto
+# Windows PowerShell 5.1 reads these as written: keep CRLF (and the BOM).
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary

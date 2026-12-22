@@ -1,0 +1,12 @@
+[package]
+name = "fyber-stub"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "FyberPass"
+path = "src/main.rs"
+
+[dependencies]
+fyber-win.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

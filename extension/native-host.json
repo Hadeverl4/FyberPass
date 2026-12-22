@@ -1,0 +1,9 @@
+{
+  "name": "com.fyberpass.bridge",
+  "description": "FyberPass",
+  "path": "fyberpass-bridge.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://kekonalmhnlofedhjfodmaemhmgldhfb/"
+  ]
+}

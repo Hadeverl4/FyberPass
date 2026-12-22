@@ -1,0 +1,41 @@
+[package]
+name = "fyber-ui"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "fyberpass-ui"
+path = "src/main.rs"
+
+[features]
+# Runs the vault inside the UI process with a throw-away folder, so the
+# interface can be worked on without installing the services. Never ship it.
+dev = []
+
+[dependencies]
+fyber-core.workspace = true
+fyber-win.workspace = true
+zeroize.workspace = true
+# Left out on purpose: "accesskit" (exposes window contents through UI
+# Automation) and "persistence" (would write UI state to the user's profile).
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow"] }
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_Shell",
+] }
+calamine = "0.40.0"
+csv = "1.4.0"
+unicode-normalization = "0.1.26"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["eframe", "wgpu"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rust_xlsxwriter = "0.106.0"

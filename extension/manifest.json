@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "FyberPass",
+  "version": "0.1.0",
+  "description": "Điền mật khẩu từ FyberPass khi bạn bấm vào biểu tượng.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtYwYTpQJVLKmrZskpN02xHERa9P0kZpYSKuht2Na2zx8qrYKvV1EkkaAI4QTr8CZrCWAIMHV2kqvb45kl6dsCfuoPhy427opD3N+KoFD66XSSTOGX/6ky0A3L7dbtj5vrGAvlfkweF/Pp77EH3B98XgbOmMTX9yo1P2Ow6AeqbHX/k5WIfbBvDE/hdrCwtFy1yfW9QeUaatUgXUCRnpC+3j0kgtEvS2OzvL0RRMMSe8Sr2UshOFK2P+h+ddKl7d8ZNGItsL+fcsRdE6rivQaIi3zoD0Zk6pMzo/lTTCxB/NEC20DUf+hQbs9Wm18vNwSZFYBfEvthmFyuHFt8i0DlQIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Điền mật khẩu từ FyberPass",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L"
+      }
+    }
+  },
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
