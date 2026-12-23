@@ -21,6 +21,7 @@ use windows_sys::Win32::System::Environment::*;
 use windows_sys::Win32::System::Pipes::*;
 use windows_sys::Win32::System::RemoteDesktop::WTSQueryUserToken;
 use windows_sys::Win32::System::Threading::*;
+use windows_sys::Win32::UI::Shell::GetUserProfileDirectoryW;
 
 /// The UI process is owned by SYSTEM and grants the user nothing, so no program
 /// of theirs can open it; the High label keeps lower ones out a second time.
@@ -147,6 +148,53 @@ fn ui_token(session: u32) -> io::Result<(OwnedHandle, String)> {
     Ok((primary, sid))
 }
 
+/// System variables only. The user's own could redirect DLL or driver lookups
+/// inside the UI, and any program of theirs can edit those. The exception is
+/// where the user's profile is: left at the system value, C:\Users\Default,
+/// Windows puts Documents there too, where the user cannot write. The real
+/// path comes from the machine's profile list, which only administrators can
+/// change.
+fn ui_environment(token: &OwnedHandle) -> io::Result<Vec<u16>> {
+    let mut env = null_mut();
+    check(unsafe { CreateEnvironmentBlock(&mut env, null_mut(), 0) })?;
+    let env = EnvBlock(env);
+    let mut vars = Vec::new();
+    let mut p = env.0 as *const u16;
+    loop {
+        let n = (0..).take_while(|&i| unsafe { *p.add(i) } != 0).count();
+        if n == 0 {
+            break;
+        }
+        vars.push(String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(p, n) }));
+        p = unsafe { p.add(n + 1) };
+    }
+
+    let mut len = 0u32;
+    unsafe { GetUserProfileDirectoryW(token.as_raw_handle(), null_mut(), &mut len) };
+    let mut buf = vec![0u16; len as usize];
+    check(unsafe { GetUserProfileDirectoryW(token.as_raw_handle(), buf.as_mut_ptr(), &mut len) })?;
+    let profile = String::from_utf16_lossy(&buf).trim_end_matches('\0').to_owned();
+    Ok(with_profile(vars, &profile))
+}
+
+/// The environment block made of `vars`, with the profile variables set to
+/// `profile`.
+fn with_profile(mut vars: Vec<String>, profile: &str) -> Vec<u16> {
+    let (drive, rest) = profile.split_at(if profile.as_bytes().get(1) == Some(&b':') { 2 } else { 0 });
+    let replaced = ["USERPROFILE=", "HOMEDRIVE=", "HOMEPATH="];
+    vars.retain(|v| !replaced.iter().any(|r| v.len() >= r.len() && v[..r.len()].eq_ignore_ascii_case(r)));
+    vars.push(format!("USERPROFILE={profile}"));
+    if !drive.is_empty() {
+        vars.push(format!("HOMEDRIVE={drive}"));
+        vars.push(format!("HOMEPATH={rest}"));
+    }
+    // Windows expects the block sorted, ignoring case.
+    vars.sort_by_key(|v| v.to_uppercase());
+    let mut block: Vec<u16> = vars.iter().flat_map(|v| v.encode_utf16().chain([0])).collect();
+    block.push(0);
+    block
+}
+
 struct EnvBlock(*mut c_void);
 impl Drop for EnvBlock {
     fn drop(&mut self) {
@@ -210,11 +258,7 @@ fn spawn(session: u32) -> io::Result<Ui> {
     attrs.set(PROC_THREAD_ATTRIBUTE_HANDLE_LIST, &handles)?;
     attrs.set(PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY, &policy)?;
 
-    // System variables only. The user's own could redirect DLL or driver
-    // lookups inside the UI, and any program of theirs can edit those.
-    let mut env = null_mut();
-    check(unsafe { CreateEnvironmentBlock(&mut env, null_mut(), 0) })?;
-    let env = EnvBlock(env);
+    let env = ui_environment(&token)?;
 
     let dir = std::env::current_exe()?.parent().map(|p| p.to_owned()).unwrap_or_default();
     let exe = dir.join("fyberpass-ui.exe");
@@ -238,7 +282,7 @@ fn spawn(session: u32) -> io::Result<Ui> {
             &sa,
             1,
             EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_SUSPENDED,
-            env.0,
+            env.as_ptr().cast(),
             dir.as_ptr(),
             (&raw const si).cast(),
             &mut pi,
@@ -256,4 +300,28 @@ fn spawn(session: u32) -> io::Result<Ui> {
         return Err(e);
     }
     Ok(Ui { process, show })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::with_profile;
+
+    #[test]
+    fn the_profile_replaces_the_default_one_and_nothing_else_changes() {
+        let vars = ["windir=C:\\WINDOWS", "USERPROFILE=C:\\Users\\Default", "Path=C:\\WINDOWS\\system32", "userprofile=x"];
+        let block = with_profile(vars.iter().map(|v| v.to_string()).collect(), r"C:\Users\Thịnh");
+        assert_eq!(&block[block.len() - 2..], [0, 0], "a block ends with an empty string");
+        let text = String::from_utf16(&block[..block.len() - 2]).unwrap();
+        let got: Vec<&str> = text.split('\0').collect();
+        assert_eq!(
+            got,
+            [
+                r"HOMEDRIVE=C:",
+                r"HOMEPATH=\Users\Thịnh",
+                r"Path=C:\WINDOWS\system32",
+                r"USERPROFILE=C:\Users\Thịnh",
+                r"windir=C:\WINDOWS",
+            ]
+        );
+    }
 }
