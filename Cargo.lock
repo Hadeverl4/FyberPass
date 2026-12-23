@@ -1365,7 +1365,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-bridge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fyber-core",
  "fyber-win",
@@ -1377,7 +1377,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-probe"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fyber-core",
  "fyber-win",
@@ -1399,7 +1399,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-service"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fyber-core",
  "fyber-win",
@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-stub"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fyber-win",
  "windows-sys 0.59.0",
@@ -1417,7 +1417,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "calamine",
  "csv",
@@ -1434,7 +1434,7 @@ dependencies = [
 
 [[package]]
 name = "fyber-win"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "windows-sys 0.59.0",
 ]
